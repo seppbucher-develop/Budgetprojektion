@@ -54,6 +54,8 @@ function parseDezimal(text) {
 let editId = null;
 let ausgewaehltesJahr = null;
 let suchtext = "";
+let sortNachValuta = false;
+function sortFeld(t) { return sortNachValuta ? t.valutadatum : t.datum; }
 let aktuelleVorschlaege = [];
 // Zählt Kurs-Abfragen, damit eine spät eintreffende, inzwischen überholte
 // Antwort (z. B. nach schnellem Währungswechsel) das Feld nicht mehr überschreibt.
@@ -80,7 +82,7 @@ function zeilenFuerJahr(state, jahr) {
 
 function sortiere(rows) {
   return rows.sort(function (a, b) {
-    if (a.datum !== b.datum) return a.datum < b.datum ? 1 : -1;
+    if (sortFeld(a) !== sortFeld(b)) return sortFeld(a) < sortFeld(b) ? 1 : -1;
     return a.erfasstAm < b.erfasstAm ? 1 : -1;
   });
 }
@@ -201,7 +203,7 @@ function renderRows(state) {
     : "";
   rowsContainer.innerHTML = rows.map(function (t) {
     return '<div class="buchungen-liste-row" data-id="' + t.id + '">' +
-      "<div>" + formatIsoDate(t.datum) + "</div>" +
+      "<div>" + formatIsoDate(sortFeld(t)) + "</div>" +
       "<div>" + (t.stromAutoQuartalId ? "⚡ " : "") + escapeHtml(t.name) + "</div>" +
       "<div>" + escapeHtml(unterkategorieName(state, t.unterkategorieId)) + "</div>" +
       '<div class="' + (t.betragChf >= 0 ? "positive" : "negative") + '">' + betragFormatter.format(t.betragChf) + "</div>" +
@@ -230,6 +232,12 @@ function renderRows(state) {
     btn.addEventListener("click", function () { deleteBuchung(btn.dataset.id); });
   });
 }
+
+document.getElementById("btn-sort-buchungen").addEventListener("click", function () {
+  sortNachValuta = !sortNachValuta;
+  this.textContent = sortNachValuta ? "Valuta" : "Buchung";
+  renderRows(getState());
+});
 
 jahrSelect.addEventListener("change", function () {
   ausgewaehltesJahr = jahrSelect.value === ALLE_JAHRE ? ALLE_JAHRE : parseInt(jahrSelect.value, 10);

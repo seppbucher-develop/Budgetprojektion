@@ -330,8 +330,12 @@ body {
 }
 
 .inline-select {
-  min-width: 120px;
+  min-width: 0;
+  flex: 1 1 80px;
 }
+
+/* Buchungen-Aktionszeile: Icon-Buttons nur so breit wie nötig, Jahr schrumpft. */
+.panel-actions-nowrap > button { flex: 0 0 auto; padding-left: 12px; padding-right: 12px; }
 
 /* Analyse: "Von"/"Bis" sollen immer in einer Zeile bleiben statt bei
    schmalen Bildschirmen untereinander umzubrechen -- die 180px-Mindestbreite
