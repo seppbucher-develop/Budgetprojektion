@@ -1,10 +1,10 @@
-import { getState, updateState, uid } from "./store.js?v=46";
-import { isoYear, formatIsoDate, todayIso } from "./dateUtils.js?v=46";
-import { betragFormatter } from "./charts.js?v=46";
-import { unterkategorieName, kategorieName } from "./kategorien.js?v=46";
-import { vorlagenFuerBezeichnung } from "./transaktionen.js?v=46";
-import { holeWechselkurs } from "./fx.js?v=46";
-import { openStromAutoQuartal } from "./stromAutoDialog.js?v=46";
+import { getState, updateState, uid } from "./store.js?v=47";
+import { isoYear, formatIsoDate, todayIso } from "./dateUtils.js?v=47";
+import { betragFormatter } from "./charts.js?v=47";
+import { unterkategorieName, kategorieName } from "./kategorien.js?v=47";
+import { vorlagenFuerBezeichnung } from "./transaktionen.js?v=47";
+import { holeWechselkurs } from "./fx.js?v=47";
+import { openStromAutoQuartal } from "./stromAutoDialog.js?v=47";
 
 const emptyHint = document.getElementById("buchungen-empty-hint");
 const table = document.getElementById("buchungen-liste-table");

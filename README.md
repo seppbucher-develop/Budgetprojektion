@@ -193,6 +193,11 @@ jedem Push auf `master` (z. B. jedem PR-Merge), zählt die Patch-Stelle des
 letzten Tags eins hoch, committet die neue `version.json` und setzt den
 passenden Tag — ganz ohne manuellen Schritt.
 
+**JS-Cache-Buster (`?v=N`, `CACHE_VERSION` in `sw.js`): ebenfalls automatisch.**
+Wurden `js/*.js`, `css/`, `index.html` oder `sw.js` geändert, führt derselbe
+Workflow `scripts/bump-js-version.sh` aus und committet das zusammen mit
+`version.json`. Manuelles Hochzählen ist nicht mehr nötig.
+
 **Minor/Major-Version (z. B. v0.2.0 oder v1.0.0): manuell**, wenn ein
 größerer Sprung gewünscht ist. Der nächste automatische Patch-Bump zählt
 danach ab diesem neuen Tag weiter:
