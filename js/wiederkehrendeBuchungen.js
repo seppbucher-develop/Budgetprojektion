@@ -4,10 +4,10 @@
 // beim Start. Einmal erzeugte Buchungen sind danach normale, unabhängige
 // Buchungen — Bearbeiten/Löschen einer Regel wirkt sich nur auf künftige
 // Erzeugungen aus, nie auf bereits erzeugte Buchungen.
-import { todayIso } from "./dateUtils.js?v=47";
-import { holeWechselkurs } from "./fx.js?v=47";
-import { uid } from "./store.js?v=47";
-import { werktagAnpassen } from "./feiertage.js?v=47";
+import { todayIso } from "./dateUtils.js?v=48";
+import { holeWechselkurs } from "./fx.js?v=48";
+import { uid } from "./store.js?v=48";
+import { werktagAnpassen } from "./feiertage.js?v=48";
 
 export const RHYTHMEN = ["woechentlich", "monatlich", "quartalsweise", "halbjaehrlich", "jaehrlich"];
 
