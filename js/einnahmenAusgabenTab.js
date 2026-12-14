@@ -473,12 +473,29 @@ function vorlageWaehlen(id) {
 // bevor die Auswahl hier synchron und vollständig verarbeitet ist. "click"
 // bleibt zusätzlich bestehen für Tastatur-Bedienung (Enter/Space auf einem
 // per Tab fokussierten Vorschlag), wo kein pointerdown vorausgeht.
+// Gewählt wird erst beim Loslassen ("pointerup") auf demselben Eintrag, auf
+// dem der Zeiger aufgesetzt wurde: Beginnt der Nutzer stattdessen zu scrollen
+// (Touch-Wischen oder Ziehen an der Scrollbar), feuert der Browser
+// "pointercancel" bzw. der Zeiger wird auf einem anderen Element losgelassen,
+// und es wird nichts übernommen. Der Fokus bleibt per mousedown-Sperre im
+// Bezeichnungsfeld, ohne das Scrollen zu behindern.
+let pointerDownId = null;
+vorlagenListe.addEventListener("mousedown", function (e) {
+  if (e.target.closest("[data-id]")) e.preventDefault();
+});
 vorlagenListe.addEventListener("pointerdown", function (e) {
   const btn = e.target.closest("[data-id]");
-  if (!btn) return;
+  pointerDownId = btn ? btn.dataset.id : null;
+});
+vorlagenListe.addEventListener("pointercancel", function () { pointerDownId = null; });
+vorlagenListe.addEventListener("pointerup", function (e) {
+  const btn = e.target.closest("[data-id]");
+  const id = pointerDownId;
+  pointerDownId = null;
+  if (!btn || btn.dataset.id !== id) return;
   e.preventDefault();
   vorlageUebernommen = true;
-  vorlageWaehlen(btn.dataset.id);
+  vorlageWaehlen(id);
 });
 
 vorlagenListe.addEventListener("click", function (e) {
