@@ -9,7 +9,9 @@
 # — sonst bekommen bereits installierte Service-Worker JS-Änderungen nicht
 # mit, weil sie ihren alten Cache unverändert weiterverwenden.
 #
-# Aufruf bei jeder Änderung an einer js/*.js-Datei:
+# Wird nach jedem Merge auf master automatisch vom Workflow bump-version.yml
+# ausgeführt, wenn js/, css/, index.html oder sw.js geändert wurden. Manuell
+# nur nötig, um lokal zu testen:
 #   ./scripts/bump-js-version.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."
