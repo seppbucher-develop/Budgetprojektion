@@ -1,12 +1,12 @@
-import { getState, updateState, getBackupMeta } from "./store.js?v=48";
-import { formatTimestamp } from "./dateUtils.js?v=48";
+import { getState, updateState, getBackupMeta } from "./store.js?v=49";
+import { formatTimestamp } from "./dateUtils.js?v=49";
 import {
   exportBackup, importBackupFile, formatBytes,
   fsapiSupported, initFolder, getCachedDirHandle, queryDirPermission,
   chooseBackupDirectory, clearBackupDirectory, listFolderBackups,
   opfsSupported, getOpfsDir,
   getCustomDeviceName, setCustomDeviceName
-} from "./backup.js?v=48";
+} from "./backup.js?v=49";
 
 const deviceNameInput = document.getElementById("backup-device-name");
 if (deviceNameInput) {

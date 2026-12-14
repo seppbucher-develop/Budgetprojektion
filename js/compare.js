@@ -1,5 +1,5 @@
-import { isoYear } from "./dateUtils.js?v=48";
-import { budgetwertFuerJahr, alleBudgetKategorieIds } from "./projection.js?v=48";
+import { isoYear } from "./dateUtils.js?v=49";
+import { budgetwertFuerJahr, alleBudgetKategorieIds } from "./projection.js?v=49";
 
 const SCHWELLE_CHF = 100; // Abweichungen darunter werden nicht als Einsparpotenzial gewertet
 
