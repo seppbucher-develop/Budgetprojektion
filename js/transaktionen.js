@@ -78,5 +78,5 @@ export function vorlagenFuerBezeichnung(state, text) {
 
   return Object.values(juengsteProName)
     .sort(function (a, b) { return a.name.localeCompare(b.name); })
-    .slice(0, 8);
+    .slice(0, 30);
 }
