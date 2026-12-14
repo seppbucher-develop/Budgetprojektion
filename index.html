@@ -116,15 +116,14 @@
         <h2>Buchungen</h2>
       </div>
       <div class="panel-actions panel-actions-nowrap">
-        <button id="btn-add-buchung" class="btn-primary">+ Neue Buchung</button>
-        <button type="button" id="btn-open-wiederkehrend" class="btn-secondary">Wiederkehrend…</button>
-      </div>
-      <div class="panel-actions panel-actions-nowrap">
+        <button id="btn-add-buchung" class="btn-primary" title="Neue Buchung" aria-label="Neue Buchung">+</button>
+        <button type="button" id="btn-open-wiederkehrend" class="btn-secondary" title="Wiederkehrende Buchungen" aria-label="Wiederkehrende Buchungen">🔄</button>
+        <button type="button" id="btn-open-strom-auto" class="btn-secondary" title="Strom Auto" aria-label="Strom Auto">⚡</button>
         <div class="field inline-select">
           <label for="buchungen-jahr-select">Jahr</label>
           <select id="buchungen-jahr-select"></select>
         </div>
-        <button type="button" id="btn-open-strom-auto" class="btn-secondary">⚡ Strom Auto…</button>
+        <button type="button" id="btn-sort-buchungen" class="btn-secondary" title="Sortierung wechseln" aria-label="Sortierung wechseln">Buchung</button>
       </div>
       <input type="search" id="buchungen-suche" class="buchungen-suche-feld" placeholder="Suche Bezeichnung, Kategorie oder Betrag" aria-label="Suche Bezeichnung, Kategorie oder Betrag">
       <details id="buchungen-filter" class="buchungen-filter">
