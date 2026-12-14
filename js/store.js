@@ -1,10 +1,10 @@
 // Zentraler Zustand der App: wird komplett im localStorage gehalten,
 // es gibt kein Backend. Andere Module lesen/ändern den Zustand nur über
 // diese Funktionen, damit Persistenz und Änderungs-Events an einer Stelle bleiben.
-import { migriereKategorien } from "./kategorien.js?v=46";
-import { migriereTransaktionen } from "./transaktionen.js?v=46";
-import { defaultStromAuto } from "./stromAuto.js?v=46";
-import { migriereVermoegenKonten } from "./vermoegen.js?v=46";
+import { migriereKategorien } from "./kategorien.js?v=47";
+import { migriereTransaktionen } from "./transaktionen.js?v=47";
+import { defaultStromAuto } from "./stromAuto.js?v=47";
+import { migriereVermoegenKonten } from "./vermoegen.js?v=47";
 
 // Gemeinsames Präfix aller localStorage-Schlüssel dieser App. Das Backup
 // (siehe backup.js) sichert generisch JEDEN Schlüssel mit diesem Präfix,

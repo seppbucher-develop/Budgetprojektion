@@ -1,9 +1,9 @@
-import { getState, updateState } from "./store.js?v=46";
-import { berechneAbweichungen, berechneSparpotenzial, berechneSparpotenzialUnterkategorien, berechneVerzichtsanalyse, VERZICHT_STUFEN } from "./compare.js?v=46";
-import { drawGroupedBarChart, currencyFormatter } from "./charts.js?v=46";
-import { openBuchungenDialog } from "./buchungenDialog.js?v=46";
-import { isoYear } from "./dateUtils.js?v=46";
-import { kategorieName, unterkategorieName } from "./kategorien.js?v=46";
+import { getState, updateState } from "./store.js?v=47";
+import { berechneAbweichungen, berechneSparpotenzial, berechneSparpotenzialUnterkategorien, berechneVerzichtsanalyse, VERZICHT_STUFEN } from "./compare.js?v=47";
+import { drawGroupedBarChart, currencyFormatter } from "./charts.js?v=47";
+import { openBuchungenDialog } from "./buchungenDialog.js?v=47";
+import { isoYear } from "./dateUtils.js?v=47";
+import { kategorieName, unterkategorieName } from "./kategorien.js?v=47";
 
 const emptyHint = document.getElementById("vergleich-empty-hint");
 const inhalt = document.getElementById("vergleich-inhalt");

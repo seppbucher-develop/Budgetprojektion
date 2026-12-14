@@ -1,7 +1,7 @@
-import { getState } from "./store.js?v=46";
-import { formatIsoDate } from "./dateUtils.js?v=46";
-import { currencyFormatter, betragFormatter } from "./charts.js?v=46";
-import { berechneRendite } from "./renditeAnalyse.js?v=46";
+import { getState } from "./store.js?v=47";
+import { formatIsoDate } from "./dateUtils.js?v=47";
+import { currencyFormatter, betragFormatter } from "./charts.js?v=47";
+import { berechneRendite } from "./renditeAnalyse.js?v=47";
 
 const emptyHint = document.getElementById("rendite-empty-hint");
 const inhalt = document.getElementById("rendite-inhalt");
