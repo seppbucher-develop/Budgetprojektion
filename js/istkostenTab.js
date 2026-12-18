@@ -1,8 +1,8 @@
-import { getState } from "./store.js?v=50";
-import { berechneAbweichungen, berechneIstkosten } from "./compare.js?v=50";
-import { drawGroupedBarChart, currencyFormatter } from "./charts.js?v=50";
-import { openBuchungenDialog } from "./buchungenDialog.js?v=50";
-import { kategorieName, unterkategorieName } from "./kategorien.js?v=50";
+import { getState } from "./store.js?v=51";
+import { berechneAbweichungen, berechneIstkosten } from "./compare.js?v=51";
+import { drawGroupedBarChart, currencyFormatter } from "./charts.js?v=51";
+import { openBuchungenDialog } from "./buchungenDialog.js?v=51";
+import { kategorieName, unterkategorieName } from "./kategorien.js?v=51";
 
 const emptyHint = document.getElementById("istkosten-empty-hint");
 const inhalt = document.getElementById("istkosten-inhalt");

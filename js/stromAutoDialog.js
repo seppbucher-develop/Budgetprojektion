@@ -3,14 +3,14 @@
 // Auto gelieferten kWh. Beim Speichern eines Quartals werden dessen
 // Buchungen (Kraftstoff je Monat + Betriebskosten) neu erzeugt, siehe
 // stromAuto.js für die Berechnung.
-import { getState, updateState, uid } from "./store.js?v=50";
-import { unterkategorieName } from "./kategorien.js?v=50";
-import { formatIsoDate, todayIso } from "./dateUtils.js?v=50";
-import { betragFormatter } from "./charts.js?v=50";
+import { getState, updateState, uid } from "./store.js?v=51";
+import { unterkategorieName } from "./kategorien.js?v=51";
+import { formatIsoDate, todayIso } from "./dateUtils.js?v=51";
+import { betragFormatter } from "./charts.js?v=51";
 import {
   berechneQuartal, buchungenFuerQuartal, ersetzeBuchungenFuerQuartal, monateVonQuartal, quartalLabel,
   quartalVonDatum, vorherigesQuartal, findeUnterkategorieNachName
-} from "./stromAuto.js?v=50";
+} from "./stromAuto.js?v=51";
 
 const dialog = document.getElementById("dialog-strom-auto");
 const liste = document.getElementById("strom-auto-liste");
