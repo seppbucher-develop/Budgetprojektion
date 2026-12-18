@@ -1,7 +1,7 @@
-import { getState, updateState, uid } from "./store.js?v=49";
-import { formatIsoDate, todayIso } from "./dateUtils.js?v=49";
-import { currencyFormatter } from "./charts.js?v=49";
-import { berechneFremdwaehrungBetraege, berechneFremdwaehrungEintragNeu, hatFremdwaehrungsBetraege, vermoegenSpalten, anlageSpaltenName } from "./vermoegen.js?v=49";
+import { getState, updateState, uid } from "./store.js?v=50";
+import { formatIsoDate, todayIso } from "./dateUtils.js?v=50";
+import { currencyFormatter } from "./charts.js?v=50";
+import { berechneFremdwaehrungBetraege, berechneFremdwaehrungEintragNeu, hatFremdwaehrungsBetraege, vermoegenSpalten, anlageSpaltenName } from "./vermoegen.js?v=50";
 
 const tbody = document.querySelector("#vermoegen-table tbody");
 const thead = document.querySelector("#vermoegen-table thead tr");
