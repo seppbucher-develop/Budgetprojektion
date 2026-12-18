@@ -457,6 +457,10 @@ let vorlageUebernommen = false;
 function vorlageWaehlen(id, abschlussSpaeter) {
   const vorlage = aktuelleVorschlaege.find(function (v) { return v.id === id; });
   if (!vorlage) return;
+  // Ghost-Click-Schutz: Die Felder unter der Liste (v. a. das Vorzeichen-
+  // Dropdown) sind kurz nicht antippbar, damit ein nachlaufender Tap/Click
+  // des Listeneintrags sie nicht fokussiert und das Dropdown öffnet.
+  form.classList.add("vorlage-schutz");
   bezeichnungInput.value = vorlage.name;
   fillUnterkategorieSelect(vorlage.unterkategorieId);
   form.vorzeichen.value = vorlage.betragChf >= 0 ? "einnahme" : "ausgabe";
@@ -487,6 +491,15 @@ function vorlageAbschliessen(vorlage) {
   const betragFeld = vorlage.waehrung === "CHF" ? betragInput : fremdwaehrungBetragInput;
   betragFeld.focus();
   betragFeld.select();
+  // Nach Ablauf des Schutzes Fokus/Markierung sicherheitshalber erneuern:
+  // ein nachlaufender Click auf nicht antippbare Fläche kann den Fokus
+  // wieder wegnehmen.
+  setTimeout(function () {
+    form.classList.remove("vorlage-schutz");
+    if (!dialog.open) return;
+    betragFeld.focus();
+    betragFeld.select();
+  }, 450);
 }
 
 // Absichtlich zusätzlich auf "pointerdown" (nicht nur "click"): ein Tap auf

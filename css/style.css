@@ -1568,3 +1568,9 @@ dialog h2 {
 .speicher-warnung[hidden] {
   display: none;
 }
+
+/* Siehe vorlageWaehlen (einnahmenAusgabenTab.js): kurzer Schutz gegen
+   Ghost-Clicks auf die Felder unter der Vorlagenliste. */
+#form-buchung.vorlage-schutz .field:not(.buchung-bezeichnung-feld) {
+  pointer-events: none;
+}
