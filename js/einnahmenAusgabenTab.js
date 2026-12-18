@@ -454,7 +454,7 @@ bezeichnungInput.addEventListener("input", function () {
 // nachgeladen, siehe ladeKursVorschlag.
 let vorlageUebernommen = false;
 
-function vorlageWaehlen(id) {
+function vorlageWaehlen(id, abschlussSpaeter) {
   const vorlage = aktuelleVorschlaege.find(function (v) { return v.id === id; });
   if (!vorlage) return;
   bezeichnungInput.value = vorlage.name;
@@ -466,8 +466,19 @@ function vorlageWaehlen(id) {
   } else {
     fremdwaehrungBetragInput.value = vorlage.betrag;
   }
-  vorlagenListe.hidden = true;
   ladeKursVorschlag();
+  // Bei "pointerup" bleibt die Liste noch sichtbar und der Fokus unverändert:
+  // Das darauf folgende "click" muss noch auf dem Listeneintrag landen. Wäre
+  // die Liste schon weg, träfe es das darunterliegende Vorzeichen-Dropdown
+  // (Android) und würde dieses fokussieren/öffnen. Abschluss siehe unten.
+  if (abschlussSpaeter) { vorlageAusstehend = vorlage; return; }
+  vorlageAbschliessen(vorlage);
+}
+
+let vorlageAusstehend = null;
+function vorlageAbschliessen(vorlage) {
+  vorlageAusstehend = null;
+  vorlagenListe.hidden = true;
   // Fokus direkt auf den (markierten) Betrag, damit er sich überschreiben
   // lässt -- sonst bliebe der Fokus im Bezeichnungsfeld und der nächste Tab
   // landete auf dem Vorzeichen. Bei Fremdwährung ist das Fremdwährungsfeld
@@ -511,13 +522,20 @@ vorlagenListe.addEventListener("pointerup", function (e) {
   if (!btn || btn.dataset.id !== id) return;
   e.preventDefault();
   vorlageUebernommen = true;
-  vorlageWaehlen(id);
+  vorlageWaehlen(id, true);
+  const vorlage = vorlageAusstehend;
+  // Fallback, falls kein "click" nachfolgt.
+  setTimeout(function () { if (vorlageAusstehend === vorlage && vorlage) vorlageAbschliessen(vorlage); }, 500);
 });
 
 vorlagenListe.addEventListener("click", function (e) {
   const btn = e.target.closest("[data-id]");
   if (!btn) return;
-  if (vorlageUebernommen) { vorlageUebernommen = false; return; }
+  if (vorlageUebernommen) {
+    vorlageUebernommen = false;
+    if (vorlageAusstehend) vorlageAbschliessen(vorlageAusstehend);
+    return;
+  }
   vorlageWaehlen(btn.dataset.id);
 });
 
