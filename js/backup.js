@@ -2,8 +2,8 @@
 // generisch JEDEN localStorage-Schlüssel mit unserem App-Präfix, statt
 // einzelne Felder hart zu verdrahten. Neue Daten, die künftig dazukommen,
 // werden dadurch automatisch mitgesichert.
-import { STORAGE_PREFIX, STORAGE_KEY, markBackupSaved, markBackupRestored, reloadStateFromStorage } from "./store.js?v=51";
-import { fsapiHandle } from "./fsapiHandle.js?v=51";
+import { STORAGE_PREFIX, STORAGE_KEY, markBackupSaved, markBackupRestored, reloadStateFromStorage } from "./store.js?v=52";
+import { fsapiHandle } from "./fsapiHandle.js?v=52";
 
 const BACKUP_FILE_REGEX = /^budgetprojektion-backup-.*\.(json|json\.gz)$/i;
 

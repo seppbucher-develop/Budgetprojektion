@@ -2,11 +2,11 @@
 // realen Buchungen hinter einem Real-Kosten-Wert. Wird sowohl vom
 // Realvergleich als auch vom Istkostenvergleich verwendet, daher als
 // eigenständiges Modul.
-import { getState } from "./store.js?v=51";
-import { buchungenFuerJahrKategorie } from "./compare.js?v=51";
-import { betragFormatter } from "./charts.js?v=51";
-import { formatIsoDate } from "./dateUtils.js?v=51";
-import { kategorieName, unterkategorieName } from "./kategorien.js?v=51";
+import { getState } from "./store.js?v=52";
+import { buchungenFuerJahrKategorie } from "./compare.js?v=52";
+import { betragFormatter } from "./charts.js?v=52";
+import { formatIsoDate } from "./dateUtils.js?v=52";
+import { kategorieName, unterkategorieName } from "./kategorien.js?v=52";
 
 const buchungenDialog = document.getElementById("dialog-buchungen");
 const buchungenTitle = document.getElementById("dialog-buchungen-title");

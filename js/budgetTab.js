@@ -1,7 +1,7 @@
-import { getState, updateState, uid } from "./store.js?v=51";
-import { formatIsoDate, todayIso } from "./dateUtils.js?v=51";
-import { currencyFormatter } from "./charts.js?v=51";
-import { kategorieName } from "./kategorien.js?v=51";
+import { getState, updateState, uid } from "./store.js?v=52";
+import { formatIsoDate, todayIso } from "./dateUtils.js?v=52";
+import { currencyFormatter } from "./charts.js?v=52";
+import { kategorieName } from "./kategorien.js?v=52";
 
 const rowsContainer = document.getElementById("budget-rows");
 const emptyHint = document.getElementById("budget-empty-hint");

@@ -1,20 +1,20 @@
-import { getState, updateState, onStateChanged, hatLadeFehler } from "./store.js?v=51";
-import "./kategorienDialog.js?v=51";
-import "./wiederkehrendDialog.js?v=51";
-import "./stromAutoDialog.js?v=51";
-import "./collapsibleHints.js?v=51";
-import "./notizen.js?v=51";
-import "./hilfeDialog.js?v=51";
-import { renderBudgetTab } from "./budgetTab.js?v=51";
-import { renderVermoegenTab } from "./vermoegenTab.js?v=51";
-import { renderProjectionTab } from "./projectionTab.js?v=51";
-import { renderEinnahmenAusgabenTab } from "./einnahmenAusgabenTab.js?v=51";
-import { renderCompareTab } from "./compareTab.js?v=51";
-import { renderIstkostenTab } from "./istkostenTab.js?v=51";
-import { renderRenditeTab } from "./renditeTab.js?v=51";
-import { renderBackupTab } from "./backupTab.js?v=51";
-import { ladeAppVersion } from "./version.js?v=51";
-import { ermittleFaelligeBuchungen, wendeFaelligeBuchungenAn } from "./wiederkehrendeBuchungen.js?v=51";
+import { getState, updateState, onStateChanged, hatLadeFehler } from "./store.js?v=52";
+import "./kategorienDialog.js?v=52";
+import "./wiederkehrendDialog.js?v=52";
+import "./stromAutoDialog.js?v=52";
+import "./collapsibleHints.js?v=52";
+import "./notizen.js?v=52";
+import "./hilfeDialog.js?v=52";
+import { renderBudgetTab } from "./budgetTab.js?v=52";
+import { renderVermoegenTab } from "./vermoegenTab.js?v=52";
+import { renderProjectionTab } from "./projectionTab.js?v=52";
+import { renderEinnahmenAusgabenTab } from "./einnahmenAusgabenTab.js?v=52";
+import { renderCompareTab } from "./compareTab.js?v=52";
+import { renderIstkostenTab } from "./istkostenTab.js?v=52";
+import { renderRenditeTab } from "./renditeTab.js?v=52";
+import { renderBackupTab } from "./backupTab.js?v=52";
+import { ladeAppVersion } from "./version.js?v=52";
+import { ermittleFaelligeBuchungen, wendeFaelligeBuchungenAn } from "./wiederkehrendeBuchungen.js?v=52";
 
 const tabPanels = Array.from(document.querySelectorAll(".tab-panel"));
 
