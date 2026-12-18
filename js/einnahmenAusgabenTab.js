@@ -468,6 +468,14 @@ function vorlageWaehlen(id) {
   }
   vorlagenListe.hidden = true;
   ladeKursVorschlag();
+  // Fokus direkt auf den (markierten) Betrag, damit er sich überschreiben
+  // lässt -- sonst bliebe der Fokus im Bezeichnungsfeld und der nächste Tab
+  // landete auf dem Vorzeichen. Bei Fremdwährung ist das Fremdwährungsfeld
+  // das editierbare (der CHF-Betrag ist dann gesperrt). ladeKursVorschlag
+  // hat die Felder oben synchron umgeschaltet (disabled/hidden).
+  const betragFeld = vorlage.waehrung === "CHF" ? betragInput : fremdwaehrungBetragInput;
+  betragFeld.focus();
+  betragFeld.select();
 }
 
 // Absichtlich zusätzlich auf "pointerdown" (nicht nur "click"): ein Tap auf
