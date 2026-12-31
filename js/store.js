@@ -51,7 +51,10 @@ function defaultState() {
     // (mit stromAutoQuartalId markiert) in realTransaktionen.
     stromAuto: defaultStromAuto(),
     // Notizen im Bereich "Service" (Text- und Todo-Zeilen), siehe notizen.js.
-    notizen: []
+    notizen: [],
+    // Buchungsvorschläge aus Bank-Benachrichtigungen (siehe vorschlaege.js):
+    // warten hier, bis sie gebucht oder verworfen werden.
+    buchungsvorschlaege: []
   };
 }
 

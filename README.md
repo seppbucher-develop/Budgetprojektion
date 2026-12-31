@@ -110,6 +110,66 @@ Label „Budget“ und öffnet ohne Browser-Chrome (`display: standalone`). Das
 Icon (Note + Münzen) liegt als Vektorquelle unter `icons/icon.svg` bzw.
 `icons/icon-maskable.svg`; alle PNG-Grössen sind daraus gerendert.
 
+### Buchungsvorschläge aus Bank-Benachrichtigungen (Android)
+
+Eine Webapp kann Benachrichtigungen anderer Apps nicht lesen. Darum liest
+eine Automatisierungs-App (Tasker, MacroDroid, Automate) die Push-Meldung der
+Bank und öffnet damit diese App: `index.html?vorschlag=<Text>`. Die App
+erkennt Betrag, Währung, Gegenpartei und Art (Ausgabe/Einnahme), übernimmt
+die Unterkategorie aus der jüngsten früheren Buchung mit gleicher (sonst
+ähnlicher) Bezeichnung und öffnet den Buchungsdialog **vorausgefüllt**
+(✓ = buchen, ✕ = später, 🗑 = verwerfen). Was nicht sofort gebucht wird,
+bleibt als Vorschlag in der Liste 📥 (Zähler am Symbol und an der
+Startkarte); aus der Liste lassen sich mehrere nacheinander abarbeiten.
+Ist keine Unterkategorie bekannt, steht „– bitte wählen –“ im Feld. Der
+Text wird nur lokal ausgewertet und nie versendet; Vorschläge sind Teil
+des Backups.
+
+Erkannt
+werden z. B. Yuh-Meldungen wie „36,50 CHF an Volg Laden Bellwald bezahlt“
+(Ausgabe) und „… von … erhalten/gutgeschrieben“ (Einnahme); andere Formate
+fallen auf „Betrag + Währung, Rest = Bezeichnung“ zurück. Findet sich gar
+kein Betrag, meldet die App das.
+
+**Auslöser „App öffnen“ (empfohlen, Sammelaufruf).** Eine Webapp kann beim
+Öffnen nicht selbst nachsehen, welche Meldungen es gibt – das kann nur die
+Automatisierungs-App. Sie arbeitet darum in zwei Schritten: Im Hintergrund
+*sammelt* sie jede Yuh-Meldung, und sobald du die App öffnest, übergibt sie
+alles Gesammelte auf einmal an `index.html?vorschlaege=<Zeilen>`. Die App
+legt daraus die Vorschläge an und zeigt die Liste 📥 (bei genau einem
+Vorschlag direkt die vorausgefüllte Buchung). Eine Zeile pro Meldung:
+`zeit|text` oder `zeit|titel|text`, getrennt durch Zeilenumbruch oder `;;`;
+`zeit` als `HH:MM` oder `HH.MM` (Tasker `%TIME`), optional mit Datum
+`YYYY-MM-DD HH:MM`. Mit Zeit erkennt die App Doppelmeldungen.
+
+Einrichtung mit Tasker (MacroDroid analog; Namen der Aktionen können je
+nach Version leicht abweichen):
+
+1. *Sammeln*: Profil → Ereignis → UI → *Benachrichtigung*, Besitzer-App: Yuh
+   (Tasker braucht einmalig den Zugriff auf Benachrichtigungen). Task:
+   *Array Push* auf `%yuh_queue`, Wert `%TIME|%antitle|%antext`.
+2. *Beim Öffnen*: Profil → Status → *Anwendung* → „Budget“. Task:
+   - Wenn `%yuh_queue(#)` grösser als 0:
+   - *Variable verbinden* (Join) `%yuh_queue`, Trenner `;;`
+   - *Variable konvertieren*: `%yuh_queue` mit *URL-Kodierung* nach `%enc`
+   - *URL öffnen*: `https://<deine-app-adresse>/index.html?vorschlaege=%enc`
+   - *Array löschen* `%yuh_queue`.
+
+Einzelaufruf (ohne Sammeln, jede Meldung öffnet sofort die App):
+`index.html?vorschlag=<Text>&titel=<Titel>&zeit=HH:MM&datum=YYYY-MM-DD`
+(alle Werte URL-kodiert; nur `vorschlag` ist Pflicht).
+
+Damit der Link in der installierten App statt im Browser aufgeht: Android →
+Einstellungen → Apps → „Budget“ → *Standardmässig öffnen* → unterstützte
+Links öffnen aktivieren. Beim Öffnen lädt die App einmal neu, weil Tasker sie
+erst beim Start erkennt und dann mit den Daten aufruft.
+
+**Zuordnung der Unterkategorie**: gleiche Bezeichnung (ohne Akzente/
+Gross-Kleinschreibung) → sonst Wortvergleich ohne Rechtsformen (GmbH, AG …):
+„Café Volken GmbH Sport“ findet eine frühere Buchung „Volken“, „Cafe Volken“
+oder „Volken Sport“ → sonst Textteiltreffer. Mehr übereinstimmende Wörter
+gewinnen, dann die jüngste Buchung.
+
 ### Offline-Nutzung
 
 Ein Service Worker (`sw.js`, analog zum Schwesterprojekt „Flugbuch“) macht
@@ -222,12 +282,17 @@ Verzichtsanalyse) ist mit Node-Bordmitteln getestet, ohne Build/Abhängigkeiten:
 
 ```bash
 node --test tests/rechnen.test.mjs
+node --test tests/vorschlaege.test.mjs
 ```
+
+(`tests/vorschlaege.test.mjs`: Auswertung von Bank-Benachrichtigungen,
+Kategorie-Zuordnung, Duplikaterkennung.)
 
 ## Struktur
 
 - `index.html` – Tabs, Formulare, Dialoge
-- `tests/rechnen.test.mjs` – Node-Tests der Rechenlogik (siehe „Tests“)
+- `tests/rechnen.test.mjs`, `tests/vorschlaege.test.mjs` – Node-Tests der Rechenlogik (siehe „Tests“)
+- `js/vorschlaege.js`, `js/vorschlaegeDialog.js` – Buchungsvorschläge aus Bank-Benachrichtigungen (Logik bzw. Oberfläche)
 - `sw.js` – Service Worker für Offline-Nutzung (siehe „Offline-Nutzung“ oben)
 - `css/style.css` – Styling (hell/dunkel via `prefers-color-scheme`)
 - `js/store.js` – zentraler Zustand inkl. `localStorage`-Persistenz

@@ -1,6 +1,7 @@
 import { getState, updateState, uid } from "./store.js?v=52";
 import { isoYear, formatIsoDate, todayIso } from "./dateUtils.js?v=52";
 import { betragFormatter } from "./charts.js?v=52";
+import { entferneVorschlag } from "./vorschlaege.js?v=52";
 import { unterkategorieName, kategorieName } from "./kategorien.js?v=52";
 import { vorlagenFuerBezeichnung } from "./transaktionen.js?v=52";
 import { holeWechselkurs } from "./fx.js?v=52";
@@ -52,6 +53,10 @@ function parseDezimal(text) {
 }
 
 let editId = null;
+// Id des Buchungsvorschlags, der gerade im Dialog bearbeitet wird (siehe
+// openBuchungVorschlag): Speichern bucht und entfernt ihn aus der
+// Warteschlange, Abbrechen/Schliessen lässt ihn dort liegen.
+let vorschlagId = null;
 let ausgewaehltesJahr = null;
 let suchtext = "";
 let sortNachValuta = false;
@@ -289,7 +294,7 @@ listeHeadrow.addEventListener("scroll", function () {
   syncSperre = false;
 });
 
-function fillUnterkategorieSelect(selectedId) {
+function fillUnterkategorieSelect(selectedId, mitPlatzhalter) {
   const state = getState();
   const kategorien = state.kategorien.slice().sort(function (a, b) { return a.name.localeCompare(b.name); });
   unterkategorieSelect.innerHTML = kategorien.map(function (k) {
@@ -301,36 +306,57 @@ function fillUnterkategorieSelect(selectedId) {
       unterkategorien.map(function (u) { return '<option value="' + u.id + '">' + escapeHtml(u.name) + "</option>"; }).join("") +
       "</optgroup>";
   }).join("");
+  // Vorschlag ohne erkannte Unterkategorie: Leereintrag statt stillschweigend
+  // der ersten Unterkategorie -- das (required) Feld erzwingt eine bewusste Wahl.
+  if (mitPlatzhalter) unterkategorieSelect.insertAdjacentHTML("afterbegin", '<option value="" disabled selected>– bitte wählen –</option>');
   if (selectedId) unterkategorieSelect.value = selectedId;
 }
 
-function openDialog(row) {
+function openDialog(row, vorschlag) {
   // Aus "Strom Auto" erzeugte Buchungen werden beim Speichern des Quartals
   // neu berechnet -- darum dort bearbeiten statt im normalen Buchungsdialog.
   if (row && row.stromAutoQuartalId) { openStromAutoQuartal(row.stromAutoQuartalId); return; }
   editId = row ? row.id : null;
-  fillUnterkategorieSelect(row ? row.unterkategorieId : null);
-  bezeichnungInput.value = row ? row.name : "";
-  form.vorzeichen.value = row && row.betragChf >= 0 ? "einnahme" : "ausgabe";
-  form.datum.value = row ? row.datum : todayIso();
-  form.valutadatum.value = row ? row.valutadatum : todayIso();
-  waehrungSelect.value = row ? row.waehrung : "CHF";
+  vorschlagId = vorschlag ? vorschlag.id : null;
+  fillUnterkategorieSelect(row ? row.unterkategorieId : (vorschlag ? vorschlag.unterkategorieId : null), !!vorschlag && !vorschlag.unterkategorieId);
+  bezeichnungInput.value = row ? row.name : (vorschlag ? vorschlag.name : "");
+  form.vorzeichen.value = row ? (row.betragChf >= 0 ? "einnahme" : "ausgabe") : (vorschlag ? vorschlag.vorzeichen : "ausgabe");
+  form.datum.value = row ? row.datum : (vorschlag ? vorschlag.datum : todayIso());
+  form.valutadatum.value = row ? row.valutadatum : (vorschlag ? vorschlag.datum : todayIso());
+  waehrungSelect.value = row ? row.waehrung : (vorschlag ? vorschlag.waehrung : "CHF");
   kursInput.value = row ? row.kurs : 1;
-  fremdwaehrungBetragInput.value = row ? row.betrag : "";
+  fremdwaehrungBetragInput.value = row ? row.betrag : (vorschlag && vorschlag.waehrung !== "CHF" ? vorschlag.betrag : "");
   betragInput.value = row
     ? (row.waehrung === "CHF" ? row.betrag : Math.abs(row.betragChf).toFixed(2))
-    : "";
+    : (vorschlag && vorschlag.waehrung === "CHF" ? vorschlag.betrag : "");
   kursStatus.textContent = "";
   aktualisiereWaehrungsFelder();
-  document.getElementById("dialog-buchung-title").textContent = row ? "Buchung bearbeiten" : "Neue Buchung";
-  dialogDeleteBtn.hidden = !row;
+  // Fremdwährung aus einem Vorschlag: Kurs wie bei einer gewählten Vorlage
+  // automatisch nachladen (CHF-Betrag ergibt sich daraus).
+  if (vorschlag && vorschlag.waehrung !== "CHF") ladeKursVorschlag();
+  document.getElementById("dialog-buchung-title").textContent = row ? "Buchung bearbeiten" : (vorschlag ? "Buchungsvorschlag" : "Neue Buchung");
+  // Beim Vorschlag dient 🗑 zum Verwerfen des Vorschlags.
+  dialogDeleteBtn.hidden = !row && !vorschlag;
+  dialogDeleteBtn.title = vorschlag ? "Vorschlag verwerfen" : "Löschen";
+  dialogDeleteBtn.setAttribute("aria-label", dialogDeleteBtn.title);
   vorlagenListe.hidden = true;
   dialog.showModal();
   // <dialog> fokussiert ohne [autofocus] sich selbst statt eines Feldes --
   // Bezeichnung ist im Regelfall das erste einzugebende Feld, daher direkt
   // dorthin springen (select() erlaubt beim Bearbeiten sofortiges Überschreiben).
+  // Beim Vorschlag ist die Bezeichnung schon gesetzt; wichtiger ist die Kontrolle
+  // der Unterkategorie -- darum kein Fokus ins Textfeld (öffnet sonst die Tastatur).
+  if (vorschlag) return;
   bezeichnungInput.focus();
   bezeichnungInput.select();
+}
+
+/** Öffnet den Buchungsdialog mit einem Vorschlag aus der Warteschlange (siehe vorschlaegeDialog.js). */
+export function openBuchungVorschlag(id) {
+  const vorschlag = getState().buchungsvorschlaege.find(function (v) { return v.id === id; });
+  if (!vorschlag) return false;
+  openDialog(null, vorschlag);
+  return true;
 }
 
 // CHF: Betrag direkt editierbar (kein Kurs nötig, Fremdwährungsfeld
@@ -424,7 +450,15 @@ function deleteBuchung(id) {
 
 document.getElementById("btn-add-buchung").addEventListener("click", function () { openDialog(null); });
 document.getElementById("dialog-buchung-cancel").addEventListener("click", function () { dialog.close(); });
+dialog.addEventListener("close", function () { vorschlagId = null; });
 dialogDeleteBtn.addEventListener("click", function () {
+  if (vorschlagId) {
+    if (!confirm("Diesen Vorschlag verwerfen?")) return;
+    const id = vorschlagId;
+    updateState(function (s) { entferneVorschlag(s, id); });
+    dialog.close();
+    return;
+  }
   if (!editId) return;
   if (deleteBuchung(editId)) dialog.close();
 });
@@ -586,6 +620,7 @@ form.addEventListener("submit", function (e) {
       Object.assign(row, data);
     } else {
       s.realTransaktionen.push(Object.assign({ id: uid(), erfasstAm: new Date().toISOString() }, data));
+      if (vorschlagId) entferneVorschlag(s, vorschlagId);
     }
   });
   dialog.close();

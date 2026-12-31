@@ -54,6 +54,8 @@ const CORE_ASSETS = [
   "js/transaktionen.js",
   "js/vermoegen.js",
   "js/vermoegenTab.js",
+  "js/vorschlaege.js",
+  "js/vorschlaegeDialog.js",
   "js/version.js",
   "js/wiederkehrendDialog.js",
   "js/wiederkehrendeBuchungen.js"

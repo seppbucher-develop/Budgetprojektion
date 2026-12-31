@@ -5,6 +5,7 @@ import "./stromAutoDialog.js?v=52";
 import "./collapsibleHints.js?v=52";
 import "./notizen.js?v=52";
 import "./hilfeDialog.js?v=52";
+import { verarbeiteVorschlagAusUrl } from "./vorschlaegeDialog.js?v=52";
 import { renderBudgetTab } from "./budgetTab.js?v=52";
 import { renderVermoegenTab } from "./vermoegenTab.js?v=52";
 import { renderProjectionTab } from "./projectionTab.js?v=52";
@@ -60,6 +61,7 @@ onStateChanged(renderAll);
 renderAll();
 ladeAppVersion();
 pruefeWiederkehrendeBuchungenBeimStart();
+verarbeiteVorschlagAusUrl();
 
 // Beim App-Start prüfen, ob wiederkehrende Buchungen (Miete, Abos, ...)
 // fällig sind und daraus automatisch echte Buchungen erzeugen, siehe
