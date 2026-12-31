@@ -155,7 +155,7 @@ nach Version leicht abweichen):
    nicht nur als Verknüpfung). Task, alle Aktionen nur wenn `%YuhQueue`
    gesetzt ist:
    - *Variable Umrechnen*: `%YuhQueue`, Funktion URL-Kodierung, Ergebnis `%enc`
-   - *URL öffnen*: `https://<deine-app-adresse>/index.html?vorschlaege=%enc`
+   - *URL öffnen*: `https://seppbucher-develop.github.io/Budgetprojektion/index.html?vorschlaege=%enc`
    - *Variable Lösche*: `%YuhQueue`.
 
 Einzelaufruf (ohne Sammeln, jede Meldung öffnet sofort die App):
