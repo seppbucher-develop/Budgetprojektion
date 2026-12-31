@@ -1,6 +1,6 @@
-import { getState, updateState } from "./store.js?v=52";
-import { berechneProjektion } from "./projection.js?v=52";
-import { drawLineChart, currencyFormatter } from "./charts.js?v=52";
+import { getState, updateState } from "./store.js?v=53";
+import { berechneProjektion } from "./projection.js?v=53";
+import { drawLineChart, currencyFormatter } from "./charts.js?v=53";
 
 const form = document.getElementById("form-projektion-einstellungen");
 const rowsContainer = document.getElementById("projektion-rows");
