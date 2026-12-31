@@ -147,16 +147,16 @@ nach Version leicht abweichen):
 
 1. *Sammeln*: Profil → Ereignis → UI → *Benachrichtigung*, Besitzer-App: Yuh
    (Tasker braucht einmalig den Zugriff auf Benachrichtigungen). Task:
-   *Array Push* auf `%YuhQueue`, Position 1, Wert `%TIME|%antitle|%antext`.
-   Wichtig: Der Variablenname braucht einen Grossbuchstaben – rein
-   kleingeschriebene Variablen sind in Tasker lokal und gehen nach dem Task
-   verloren.
-2. *Beim Öffnen*: Profil → Status → *Anwendung* → „Budget“. Task:
-   - *Variable verbinden* (Join) `%YuhQueue`, Trenner `;;`, nur ausführen,
-     wenn `%YuhQueue(#)` grösser als 0 ist (Bedingung an allen Aktionen)
-   - *Variable konvertieren*: `%YuhQueue` mit *URL-Kodierung* nach `%enc`
+   *Variable Setzen* `%YuhQueue` auf `%YuhQueue;;%TIME|%antitle|%antext`
+   (hängt jede Meldung an; das führende `;;` ignoriert die App). Wichtig: Der
+   Variablenname braucht einen Grossbuchstaben – rein kleingeschriebene
+   Variablen sind in Tasker lokal und gehen nach dem Task verloren.
+2. *Beim Öffnen*: Profil → App → „Budget“ (die App muss installiert sein,
+   nicht nur als Verknüpfung). Task, alle Aktionen nur wenn `%YuhQueue`
+   gesetzt ist:
+   - *Variable Umrechnen*: `%YuhQueue`, Funktion URL-Kodierung, Ergebnis `%enc`
    - *URL öffnen*: `https://<deine-app-adresse>/index.html?vorschlaege=%enc`
-   - *Variable löschen* `%YuhQueue`.
+   - *Variable Lösche*: `%YuhQueue`.
 
 Einzelaufruf (ohne Sammeln, jede Meldung öffnet sofort die App):
 `index.html?vorschlag=<Text>&titel=<Titel>&zeit=HH:MM&datum=YYYY-MM-DD`
