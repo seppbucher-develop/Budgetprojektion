@@ -110,6 +110,47 @@ Label „Budget“ und öffnet ohne Browser-Chrome (`display: standalone`). Das
 Icon (Note + Münzen) liegt als Vektorquelle unter `icons/icon.svg` bzw.
 `icons/icon-maskable.svg`; alle PNG-Grössen sind daraus gerendert.
 
+### Buchungsvorschläge aus Bank-Benachrichtigungen (Android)
+
+Eine Webapp kann Benachrichtigungen anderer Apps nicht lesen. Darum liest
+eine Automatisierungs-App (Tasker, MacroDroid, Automate) die Push-Meldung der
+Bank und öffnet damit diese App: `index.html?vorschlag=<Text>`. Die App
+erkennt Betrag, Währung, Gegenpartei und Art (Ausgabe/Einnahme), übernimmt
+die Unterkategorie aus der jüngsten früheren Buchung mit gleicher (sonst
+ähnlicher) Bezeichnung und öffnet den Buchungsdialog **vorausgefüllt**
+(✓ = buchen, ✕ = später, 🗑 = verwerfen). Was nicht sofort gebucht wird,
+bleibt als Vorschlag in der Liste 📥 (Zähler am Symbol und an der
+Startkarte); aus der Liste lassen sich mehrere nacheinander abarbeiten.
+Ist keine Unterkategorie bekannt, steht „– bitte wählen –“ im Feld. Der
+Text wird nur lokal ausgewertet und nie versendet; Vorschläge sind Teil
+des Backups.
+
+Parameter (alle URL-kodiert): `vorschlag` (Text der Benachrichtigung,
+Pflicht), `titel` (Titel der Benachrichtigung, optional), `zeit` (`HH:MM`,
+optional – damit erkennt die App eine doppelt gemeldete Benachrichtigung und
+legt sie nur einmal an), `datum` (`YYYY-MM-DD`, Standard: heute). Erkannt
+werden z. B. Yuh-Meldungen wie „36,50 CHF an Volg Laden Bellwald bezahlt“
+(Ausgabe) und „… von … erhalten/gutgeschrieben“ (Einnahme); andere Formate
+fallen auf „Betrag + Währung, Rest = Bezeichnung“ zurück. Findet sich gar
+kein Betrag, meldet die App das.
+
+**Einrichtung mit Tasker** (MacroDroid analog, dort „Benachrichtigung“-Trigger):
+
+1. Profil → Ereignis → UI → *Benachrichtigung*, Besitzer-Anwendung: Yuh
+   (Tasker braucht dafür einmalig den Zugriff auf Benachrichtigungen).
+2. Aktion *Variable konvertieren*: Name `%antext`, Funktion *URL-Kodierung*,
+   Ergebnis in `%text`; dasselbe für `%antitle` → `%titel`.
+3. Aktion *URL öffnen* (Browse URL):
+   `https://<deine-app-adresse>/index.html?vorschlag=%text&titel=%titel&zeit=%TIME`
+   (`%TIME` liefert `HH.MM` – darum zuerst mit *Variable suchen & ersetzen*
+   `.` durch `:` ersetzen, oder die Zeit weglassen).
+
+Damit der Link in der installierten App statt im Browser aufgeht: Android →
+Einstellungen → Apps → „Budget“ → *Standardmässig öffnen* → unterstützte
+Links öffnen aktivieren. Wichtig: Beim Öffnen springt die App in den
+Vordergrund; Meldungen, die du nicht beachtest, lassen sich nach dem
+Abbrechen später in 📥 durchgehen.
+
 ### Offline-Nutzung
 
 Ein Service Worker (`sw.js`, analog zum Schwesterprojekt „Flugbuch“) macht
@@ -222,12 +263,17 @@ Verzichtsanalyse) ist mit Node-Bordmitteln getestet, ohne Build/Abhängigkeiten:
 
 ```bash
 node --test tests/rechnen.test.mjs
+node --test tests/vorschlaege.test.mjs
 ```
+
+(`tests/vorschlaege.test.mjs`: Auswertung von Bank-Benachrichtigungen,
+Kategorie-Zuordnung, Duplikaterkennung.)
 
 ## Struktur
 
 - `index.html` – Tabs, Formulare, Dialoge
-- `tests/rechnen.test.mjs` – Node-Tests der Rechenlogik (siehe „Tests“)
+- `tests/rechnen.test.mjs`, `tests/vorschlaege.test.mjs` – Node-Tests der Rechenlogik (siehe „Tests“)
+- `js/vorschlaege.js`, `js/vorschlaegeDialog.js` – Buchungsvorschläge aus Bank-Benachrichtigungen (Logik bzw. Oberfläche)
 - `sw.js` – Service Worker für Offline-Nutzung (siehe „Offline-Nutzung“ oben)
 - `css/style.css` – Styling (hell/dunkel via `prefers-color-scheme`)
 - `js/store.js` – zentraler Zustand inkl. `localStorage`-Persistenz
