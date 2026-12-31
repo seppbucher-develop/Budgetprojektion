@@ -125,31 +125,50 @@ Ist keine Unterkategorie bekannt, steht „– bitte wählen –“ im Feld. Der
 Text wird nur lokal ausgewertet und nie versendet; Vorschläge sind Teil
 des Backups.
 
-Parameter (alle URL-kodiert): `vorschlag` (Text der Benachrichtigung,
-Pflicht), `titel` (Titel der Benachrichtigung, optional), `zeit` (`HH:MM`,
-optional – damit erkennt die App eine doppelt gemeldete Benachrichtigung und
-legt sie nur einmal an), `datum` (`YYYY-MM-DD`, Standard: heute). Erkannt
+Erkannt
 werden z. B. Yuh-Meldungen wie „36,50 CHF an Volg Laden Bellwald bezahlt“
 (Ausgabe) und „… von … erhalten/gutgeschrieben“ (Einnahme); andere Formate
 fallen auf „Betrag + Währung, Rest = Bezeichnung“ zurück. Findet sich gar
 kein Betrag, meldet die App das.
 
-**Einrichtung mit Tasker** (MacroDroid analog, dort „Benachrichtigung“-Trigger):
+**Auslöser „App öffnen“ (empfohlen, Sammelaufruf).** Eine Webapp kann beim
+Öffnen nicht selbst nachsehen, welche Meldungen es gibt – das kann nur die
+Automatisierungs-App. Sie arbeitet darum in zwei Schritten: Im Hintergrund
+*sammelt* sie jede Yuh-Meldung, und sobald du die App öffnest, übergibt sie
+alles Gesammelte auf einmal an `index.html?vorschlaege=<Zeilen>`. Die App
+legt daraus die Vorschläge an und zeigt die Liste 📥 (bei genau einem
+Vorschlag direkt die vorausgefüllte Buchung). Eine Zeile pro Meldung:
+`zeit|text` oder `zeit|titel|text`, getrennt durch Zeilenumbruch oder `;;`;
+`zeit` als `HH:MM` oder `HH.MM` (Tasker `%TIME`), optional mit Datum
+`YYYY-MM-DD HH:MM`. Mit Zeit erkennt die App Doppelmeldungen.
 
-1. Profil → Ereignis → UI → *Benachrichtigung*, Besitzer-Anwendung: Yuh
-   (Tasker braucht dafür einmalig den Zugriff auf Benachrichtigungen).
-2. Aktion *Variable konvertieren*: Name `%antext`, Funktion *URL-Kodierung*,
-   Ergebnis in `%text`; dasselbe für `%antitle` → `%titel`.
-3. Aktion *URL öffnen* (Browse URL):
-   `https://<deine-app-adresse>/index.html?vorschlag=%text&titel=%titel&zeit=%TIME`
-   (`%TIME` liefert `HH.MM` – darum zuerst mit *Variable suchen & ersetzen*
-   `.` durch `:` ersetzen, oder die Zeit weglassen).
+Einrichtung mit Tasker (MacroDroid analog; Namen der Aktionen können je
+nach Version leicht abweichen):
+
+1. *Sammeln*: Profil → Ereignis → UI → *Benachrichtigung*, Besitzer-App: Yuh
+   (Tasker braucht einmalig den Zugriff auf Benachrichtigungen). Task:
+   *Array Push* auf `%yuh_queue`, Wert `%TIME|%antitle|%antext`.
+2. *Beim Öffnen*: Profil → Status → *Anwendung* → „Budget“. Task:
+   - Wenn `%yuh_queue(#)` grösser als 0:
+   - *Variable verbinden* (Join) `%yuh_queue`, Trenner `;;`
+   - *Variable konvertieren*: `%yuh_queue` mit *URL-Kodierung* nach `%enc`
+   - *URL öffnen*: `https://<deine-app-adresse>/index.html?vorschlaege=%enc`
+   - *Array löschen* `%yuh_queue`.
+
+Einzelaufruf (ohne Sammeln, jede Meldung öffnet sofort die App):
+`index.html?vorschlag=<Text>&titel=<Titel>&zeit=HH:MM&datum=YYYY-MM-DD`
+(alle Werte URL-kodiert; nur `vorschlag` ist Pflicht).
 
 Damit der Link in der installierten App statt im Browser aufgeht: Android →
 Einstellungen → Apps → „Budget“ → *Standardmässig öffnen* → unterstützte
-Links öffnen aktivieren. Wichtig: Beim Öffnen springt die App in den
-Vordergrund; Meldungen, die du nicht beachtest, lassen sich nach dem
-Abbrechen später in 📥 durchgehen.
+Links öffnen aktivieren. Beim Öffnen lädt die App einmal neu, weil Tasker sie
+erst beim Start erkennt und dann mit den Daten aufruft.
+
+**Zuordnung der Unterkategorie**: gleiche Bezeichnung (ohne Akzente/
+Gross-Kleinschreibung) → sonst Wortvergleich ohne Rechtsformen (GmbH, AG …):
+„Café Volken GmbH Sport“ findet eine frühere Buchung „Volken“, „Cafe Volken“
+oder „Volken Sport“ → sonst Textteiltreffer. Mehr übereinstimmende Wörter
+gewinnen, dann die jüngste Buchung.
 
 ### Offline-Nutzung
 

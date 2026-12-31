@@ -110,11 +110,43 @@ test("ungültiges Datum/Zeit fallen auf Standard zurück", () => {
   assert.equal(v.zeit, null);
 });
 
-test("leseUrlParameter", () => {
-  assert.equal(V.leseUrlParameter(""), null);
-  assert.equal(V.leseUrlParameter("?vorschlag=%20"), null);
+test("Unterkategorie: 'Café Volken GmbH Sport' findet 'Volken' (Wort, ohne Akzent, ohne GmbH)", () => {
+  const s = { unterkategorien: [{ id: "u-sport" }, { id: "u-x" }], realTransaktionen: [
+    { name: "Volken", unterkategorieId: "u-sport", datum: "2026-01-01", erfasstAm: "a" },
+    { name: "Volkenstein Bau", unterkategorieId: "u-x", datum: "2026-02-01", erfasstAm: "b" }
+  ] };
+  assert.equal(V.findeUnterkategorieId(s, "Café Volken GmbH Sport"), "u-sport");
+  assert.equal(V.findeUnterkategorieId(s, "cafe volken"), "u-sport");
+  assert.equal(V.findeUnterkategorieId(s, "VOLKEN AG"), "u-sport");
+});
+
+test("Unterkategorie: Wortgleichheit schlägt Text-Teiltreffer, Rechtsform allein matcht nicht", () => {
+  const s = { unterkategorien: [{ id: "a" }, { id: "b" }], realTransaktionen: [
+    { name: "Volkenstein Bau", unterkategorieId: "a", datum: "2026-05-01", erfasstAm: "x" },
+    { name: "Café Volken", unterkategorieId: "b", datum: "2026-01-01", erfasstAm: "y" },
+    { name: "Muster GmbH", unterkategorieId: "a", datum: "2026-06-01", erfasstAm: "z" }
+  ] };
+  assert.equal(V.findeUnterkategorieId(s, "Volken GmbH"), "b");
+  assert.equal(V.findeUnterkategorieId(s, "Andere GmbH"), null);
+});
+
+test("leseUrlParameter: Einzelaufruf", () => {
+  assert.deepEqual(V.leseUrlParameter(""), []);
+  assert.deepEqual(V.leseUrlParameter("?vorschlag=%20"), []);
   assert.deepEqual(
     V.leseUrlParameter("?vorschlag=36%2C50%20CHF%20an%20Volg%20bezahlt&titel=Kartenzahlung&zeit=11:19"),
-    { text: "36,50 CHF an Volg bezahlt", titel: "Kartenzahlung", zeit: "11:19", datum: "" }
+    [{ text: "36,50 CHF an Volg bezahlt", titel: "Kartenzahlung", zeit: "11:19", datum: "" }]
   );
+});
+
+test("Sammelaufruf: mehrere Zeilen, Tasker-Zeit mit Punkt, Titel, Datum, ';;' als Trenner", () => {
+  const roh = "11.19|Kartenzahlung|36,50 CHF an Volg Laden Bellwald bezahlt\n" +
+    "2026-12-30 10.40.12|20 CHF an Café Volken GmbH Sport bezahlt;;nur Text 5 CHF an X bezahlt\n\n";
+  assert.deepEqual(V.parseSammelaufruf(roh), [
+    { text: "36,50 CHF an Volg Laden Bellwald bezahlt", titel: "Kartenzahlung", zeit: "11:19", datum: "" },
+    { text: "20 CHF an Café Volken GmbH Sport bezahlt", titel: "", zeit: "10:40", datum: "2026-12-30" },
+    { text: "nur Text 5 CHF an X bezahlt", titel: "", zeit: "", datum: "" }
+  ]);
+  const url = "?vorschlaege=" + encodeURIComponent("11.19|Kartenzahlung|36,50 CHF an Volg bezahlt\n10.40|20 CHF an Café bezahlt");
+  assert.equal(V.leseUrlParameter(url).length, 2);
 });

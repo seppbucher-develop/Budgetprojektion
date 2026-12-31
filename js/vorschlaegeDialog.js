@@ -102,27 +102,35 @@ render();
 
 /**
  * Beim App-Start: Wurde die App von der Automatisierung mit ?vorschlag=…
- * geöffnet, den Text auswerten, den Vorschlag ablegen und den
- * vorausgefüllten Buchungsdialog zeigen. Die Parameter werden danach aus
- * der Adresszeile entfernt, damit ein Neuladen nichts doppelt anlegt.
+ * (eine Benachrichtigung) oder ?vorschlaege=… (alle gesammelten) geöffnet,
+ * die Texte auswerten und als Vorschläge ablegen. Ist danach genau ein
+ * Vorschlag offen, öffnet sich gleich die vorausgefüllte Buchung, sonst die
+ * Liste. Die Parameter werden aus der Adresszeile entfernt, damit ein
+ * Neuladen nichts doppelt anlegt.
  */
 export function verarbeiteVorschlagAusUrl() {
-  const p = leseUrlParameter(location.search);
-  if (!p) return;
+  const eintraege = leseUrlParameter(location.search);
+  if (eintraege.length === 0) return;
   try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) { /* nicht kritisch */ }
 
-  const geparst = parseBenachrichtigung(p.text, p.titel);
-  if (!geparst) {
-    alert("Aus der Benachrichtigung konnte kein Betrag gelesen werden:\n\n" + p.text);
-    return;
-  }
-  let id = null;
+  const unlesbar = [];
+  const ids = [];
   updateState(function (s) {
-    const vorschlag = erstelleVorschlag(s, geparst, { uid: uid, datum: p.datum, zeit: p.zeit, originalText: p.text });
-    id = fuegeVorschlagHinzu(s, vorschlag).id;
+    eintraege.forEach(function (e) {
+      const geparst = parseBenachrichtigung(e.text, e.titel);
+      if (!geparst) { unlesbar.push(e.text); return; }
+      const vorschlag = erstelleVorschlag(s, geparst, { uid: uid, datum: e.datum, zeit: e.zeit, originalText: e.text });
+      ids.push(fuegeVorschlagHinzu(s, vorschlag).id);
+    });
   });
+  if (unlesbar.length > 0) {
+    alert("Aus " + (unlesbar.length === 1 ? "dieser Benachrichtigung" : "diesen Benachrichtigungen") + " konnte kein Betrag gelesen werden:\n\n" + unlesbar.join("\n"));
+  }
+  if (ids.length === 0) return;
   // Hinter dem Dialog gleich die Buchungsübersicht zeigen (statt der Startseite).
   const karte = document.querySelector('.home-card[data-tab="buchungen"]');
   if (karte) karte.click();
-  openBuchungVorschlag(id);
+  const offen = getState().buchungsvorschlaege;
+  if (offen.length === 1) openBuchungVorschlag(offen[0].id);
+  else oeffneListe();
 }

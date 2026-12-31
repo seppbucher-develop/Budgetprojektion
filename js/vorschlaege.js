@@ -86,7 +86,15 @@ export function parseBenachrichtigung(text, titel) {
 }
 
 function norm(s) {
-  return String(s || "").toLowerCase().replace(/\s+/g, " ").trim();
+  // Ohne Akzente/Gross-Kleinschreibung: "Café" = "cafe".
+  return String(s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
+}
+
+// Rechtsform- und Füllwörter, die keine Gegenpartei unterscheiden.
+const FUELLWOERTER = new Set(["gmbh", "ag", "sa", "sarl", "kg", "ltd", "inc", "co", "und", "the", "bei", "der", "die", "das"]);
+
+function woerter(s) {
+  return norm(s).split(/[^a-z0-9]+/).filter(function (w) { return w.length >= 3 && !FUELLWOERTER.has(w); });
 }
 
 function juenger(a, b) {
@@ -95,32 +103,49 @@ function juenger(a, b) {
 }
 
 /**
- * Unterkategorie für eine Gegenpartei aus früheren Buchungen: zuerst gleiche
- * Bezeichnung (ohne Gross-/Kleinschreibung, jüngste Buchung), sonst eine
- * Bezeichnung, die in der anderen enthalten ist (mind. 3 Zeichen, die
- * längste gewinnt, bei Gleichstand die jüngste). null, wenn nichts passt.
+ * Unterkategorie für eine Gegenpartei aus früheren Buchungen. Reihenfolge:
+ *  1. gleiche Bezeichnung (ohne Akzente/Gross-Kleinschreibung), jüngste Buchung;
+ *  2. alle Wörter der einen Bezeichnung kommen in der anderen vor (Rechtsformen
+ *     wie GmbH/AG zählen nicht): "Volken" findet "Café Volken GmbH Sport"
+ *     und umgekehrt. Mehr übereinstimmende Wörter gewinnen, dann die jüngste;
+ *  3. eine Bezeichnung steckt als Text in der anderen (mind. 3 Zeichen).
+ * null, wenn nichts passt.
  */
 export function findeUnterkategorieId(state, name) {
   const n = norm(name);
   if (!n) return null;
+  const nw = woerter(name);
   const vorhanden = new Set(state.unterkategorien.map(function (u) { return u.id; }));
   let exakt = null;
-  let teil = null;
-  let teilLaenge = 0;
+  let wort = null, wortScore = 0;
+  let teil = null, teilLaenge = 0;
   state.realTransaktionen.forEach(function (t) {
     if (!t.name || !t.unterkategorieId || !vorhanden.has(t.unterkategorieId)) return;
     const tn = norm(t.name);
     if (tn === n) {
       if (!exakt || juenger(t, exakt)) exakt = t;
-    } else if (tn.length >= 3 && (n.indexOf(tn) !== -1 || tn.indexOf(n) !== -1) && Math.min(tn.length, n.length) >= 3) {
-      const laenge = tn.length;
-      if (!teil || laenge > teilLaenge || (laenge === teilLaenge && juenger(t, teil))) {
+      return;
+    }
+    const tw = woerter(t.name);
+    if (nw.length > 0 && tw.length > 0) {
+      const gemeinsam = nw.filter(function (w) { return tw.indexOf(w) !== -1; }).length;
+      // Alle Wörter der kürzeren Bezeichnung müssen in der anderen vorkommen.
+      if (gemeinsam === Math.min(nw.length, tw.length)) {
+        if (!wort || gemeinsam > wortScore || (gemeinsam === wortScore && juenger(t, wort))) {
+          wort = t;
+          wortScore = gemeinsam;
+        }
+        return;
+      }
+    }
+    if (tn.length >= 3 && n.length >= 3 && (n.indexOf(tn) !== -1 || tn.indexOf(n) !== -1)) {
+      if (!teil || tn.length > teilLaenge || (tn.length === teilLaenge && juenger(t, teil))) {
         teil = t;
-        teilLaenge = laenge;
+        teilLaenge = tn.length;
       }
     }
   });
-  const gewinner = exakt || teil;
+  const gewinner = exakt || wort || teil;
   return gewinner ? gewinner.unterkategorieId : null;
 }
 
@@ -184,14 +209,46 @@ export function entferneVorschlag(state, id) {
   state.buchungsvorschlaege = state.buchungsvorschlaege.filter(function (v) { return v.id !== id; });
 }
 
+const RE_ZEILE_ZEIT = /^(?:(\d{4}-\d{2}-\d{2})\s+)?(\d{1,2})[:.](\d{2})(?:[:.]\d{2})?$/;
+
 /**
- * Liest die Aufruf-Parameter der Automatisierung aus location.search:
- * vorschlag (Text der Benachrichtigung, Pflicht), titel, zeit ("HH:MM"),
- * datum ("YYYY-MM-DD"). Ohne "vorschlag" -> null.
+ * Sammelaufruf: mehrere Benachrichtigungen in einem Text, getrennt durch
+ * Zeilenumbruch oder ";;". Jeder Eintrag: "zeit|text" oder "zeit|titel|text"
+ * (oder nur "text"). zeit = "HH:MM" bzw. "HH.MM" (Tasker %TIME), optional mit
+ * vorangestelltem Datum "YYYY-MM-DD HH:MM".
+ */
+export function parseSammelaufruf(text) {
+  return String(text || "").split(/\r?\n|;;/).map(function (zeile) { return zeile.trim(); })
+    .filter(Boolean).map(function (zeile) {
+      const teile = zeile.split("|");
+      const eintrag = { text: "", titel: "", zeit: "", datum: "" };
+      let rest = teile;
+      const m = teile.length > 1 ? teile[0].trim().match(RE_ZEILE_ZEIT) : null;
+      if (m) {
+        eintrag.datum = m[1] || "";
+        eintrag.zeit = String(m[2]).padStart(2, "0") + ":" + m[3];
+        rest = teile.slice(1);
+      }
+      if (rest.length >= 2) { eintrag.titel = rest[0].trim(); eintrag.text = rest.slice(1).join("|").trim(); }
+      else eintrag.text = rest[0].trim();
+      return eintrag;
+    }).filter(function (e) { return e.text; });
+}
+
+/**
+ * Liest die Aufruf-Parameter der Automatisierung aus location.search und
+ * liefert eine Liste von Einträgen { text, titel, zeit, datum } (leer, wenn
+ * die App normal geöffnet wurde):
+ *  - vorschlaege: Sammelaufruf (siehe parseSammelaufruf), z. B. alle seit
+ *    dem letzten Öffnen gesammelten Benachrichtigungen;
+ *  - vorschlag (+ titel, zeit, datum): eine einzelne Benachrichtigung.
  */
 export function leseUrlParameter(search) {
   const p = new URLSearchParams(search || "");
+  const eintraege = parseSammelaufruf(p.get("vorschlaege"));
   const text = p.get("vorschlag");
-  if (text === null || !text.trim()) return null;
-  return { text: text, titel: p.get("titel") || "", zeit: p.get("zeit") || "", datum: p.get("datum") || "" };
+  if (text !== null && text.trim()) {
+    eintraege.push({ text: text, titel: p.get("titel") || "", zeit: p.get("zeit") || "", datum: p.get("datum") || "" });
+  }
+  return eintraege;
 }
