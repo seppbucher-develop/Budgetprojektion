@@ -147,13 +147,16 @@ nach Version leicht abweichen):
 
 1. *Sammeln*: Profil → Ereignis → UI → *Benachrichtigung*, Besitzer-App: Yuh
    (Tasker braucht einmalig den Zugriff auf Benachrichtigungen). Task:
-   *Array Push* auf `%yuh_queue`, Wert `%TIME|%antitle|%antext`.
-2. *Beim Öffnen*: Profil → Status → *Anwendung* → „Budget“. Task:
-   - Wenn `%yuh_queue(#)` grösser als 0:
-   - *Variable verbinden* (Join) `%yuh_queue`, Trenner `;;`
-   - *Variable konvertieren*: `%yuh_queue` mit *URL-Kodierung* nach `%enc`
-   - *URL öffnen*: `https://<deine-app-adresse>/index.html?vorschlaege=%enc`
-   - *Array löschen* `%yuh_queue`.
+   *Variable Setzen* `%YuhQueue` auf `%YuhQueue;;%TIME|%antitle|%antext`
+   (hängt jede Meldung an; das führende `;;` ignoriert die App). Wichtig: Der
+   Variablenname braucht einen Grossbuchstaben – rein kleingeschriebene
+   Variablen sind in Tasker lokal und gehen nach dem Task verloren.
+2. *Beim Öffnen*: Profil → App → „Budget“ (die App muss installiert sein,
+   nicht nur als Verknüpfung). Task, alle Aktionen nur wenn `%YuhQueue`
+   gesetzt ist:
+   - *Variable Umrechnen*: `%YuhQueue`, Funktion URL-Kodierung, Ergebnis `%enc`
+   - *URL öffnen*: `https://seppbucher-develop.github.io/Budgetprojektion/index.html?vorschlaege=%enc`
+   - *Variable Lösche*: `%YuhQueue`.
 
 Einzelaufruf (ohne Sammeln, jede Meldung öffnet sofort die App):
 `index.html?vorschlag=<Text>&titel=<Titel>&zeit=HH:MM&datum=YYYY-MM-DD`
