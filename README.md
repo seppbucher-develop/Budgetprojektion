@@ -243,6 +243,24 @@ Gerät und zeigt vorhandene Backups im Ordner direkt zum Wiederherstellen an.
 Auf Browsern ohne diese API (Safari, Firefox, alle mobilen Browser) bleibt
 es beim Teilen-/Download-Weg oben.
 
+### Gemeinsame Daten mehrerer Personen (optional)
+
+Unter „Service → Gemeinsame Daten“ lässt sich die App mit einem eigenen
+kleinen Sync-Server verbinden (z. B. auf einer Synology-NAS, Anleitung in
+[`server/README.md`](server/README.md)), damit z. B. zwei Personen auf Handy und
+PC dieselben Daten nutzen. **Ohne Verbindung ändert sich nichts** – die App
+bleibt rein lokal, und es werden keine Daten übertragen. Geteilt wird der
+gesamte App-Zustand. Abgeglichen wird beim Start, beim Zurückkehren in die
+App, alle 60 s und kurz nach jeder Änderung: der Stand des Servers, der eigene
+Stand und der beim letzten Abgleich gemerkte Stand werden je Eintrag (`id`)
+und Feld zusammengeführt (`js/syncMerge.js`). Ändern beide verschiedene
+Buchungen/Felder, bleibt alles erhalten; wird dasselbe Feld gleichzeitig
+geändert, gewinnt das Gerät, das zuletzt abgleicht; eine Änderung schlägt eine
+gleichzeitige Löschung. Wiederkehrende Buchungen werden erst nach dem
+Abgleich geprüft, damit zwei Geräte nicht dieselbe Miete doppelt erzeugen.
+Adresse und Token liegen nur im Browser dieses Geräts (nicht im Backup). Das
+Backup bleibt unabhängig davon als zusätzliche Sicherung bestehen.
+
 ## Versionierung
 
 Die Version der App wird aus Git-Tags abgeleitet und in `version.json`
@@ -325,6 +343,7 @@ Kategorie-Zuordnung, Duplikaterkennung.)
   Stichtagen (Cashflow aus dem Valutadatum jeder Buchung)
 - `js/charts.js` – Canvas-Diagramme (Linien-/Balkendiagramm)
 - `js/backup.js`, `js/backupTab.js` – Backup & Restore
+- `js/sync.js`, `js/syncMerge.js`, `js/syncTab.js` – optionaler Sync (Client, Merge-Logik, Oberfläche); `server/` – Sync-Server für die NAS
 - `js/fsapiHandle.js` – IndexedDB-Ablage für den gewählten Backup-Ordner (File System Access API)
 - `js/version.js` – lädt `version.json` und zeigt sie im Footer an
 - `js/hilfeDialog.js` – Hilfe-Dialog („?“-Button im Service-Bereich)

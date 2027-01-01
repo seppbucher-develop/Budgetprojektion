@@ -396,6 +396,30 @@
       <div id="notizen-editor" class="notizen-editor"></div>
     </div>
 
+    <div class="panel" id="sync-panel">
+      <h2>👥 Gemeinsame Daten (optional)</h2>
+      <p class="hint collapsible">Mehrere Personen/Geräte können dieselben Daten nutzen. Dafür braucht es einen eigenen kleinen Sync-Server (z. B. auf der Synology-NAS, Anleitung in <code>server/README.md</code>). Ohne Verbindung bleibt alles rein lokal. Mit Verbindung werden alle Daten (auch Vermögen und Notizen) über deinen Server abgeglichen; Änderungen an verschiedenen Einträgen gehen nie verloren, bei gleichzeitiger Änderung desselben Feldes gewinnt das Gerät, das zuletzt abgleicht.</p>
+      <div id="sync-getrennt">
+        <p class="hint">
+          <label for="sync-url">Server-Adresse (https://…):</label>
+          <input type="url" id="sync-url" autocomplete="off" placeholder="https://meinnas.synology.me:8788">
+        </p>
+        <p class="hint">
+          <label for="sync-token">Token:</label>
+          <input type="password" id="sync-token" autocomplete="off">
+        </p>
+        <button type="button" id="sync-btn-verbinden" class="btn-primary">🔗 Verbinden</button>
+      </div>
+      <div id="sync-verbunden" style="display:none">
+        <p class="hint">Verbunden mit <strong id="sync-ziel"></strong></p>
+        <div class="panel-actions">
+          <button type="button" id="sync-btn-jetzt" class="btn-secondary">🔄 Jetzt abgleichen</button>
+          <button type="button" id="sync-btn-trennen" class="btn-danger-text">Trennen</button>
+        </div>
+      </div>
+      <p id="sync-msg" class="hint"></p>
+    </div>
+
     <div class="panel">
       <h2>🔄 Updates &amp; Offline-Cache</h2>
       <p class="hint collapsible">Die App speichert ihre eigenen Seiten für die Offline-Nutzung zwischen. Standardmässig wird beim Öffnen immer sofort die zuletzt gespeicherte Version angezeigt (auch offline oder bei schwachem Netz sofort da) — ein Update wird dadurch erst beim übernächsten Öffnen sichtbar. Mit dieser Einstellung lädt die App stattdessen bei jedem Öffnen zuerst die neueste Version übers Netz; Updates sind dann sofort sichtbar, aber bei schwachem Empfang kann das Laden dadurch spürbar länger dauern.</p>
@@ -454,7 +478,7 @@
   </section>
 
   <footer class="app-footer">
-    <p>Alle Daten und Berechnungen bleiben lokal in deinem Browser (localStorage). Es gibt kein Backend und keine Datenübertragung.</p>
+    <p>Alle Daten und Berechnungen bleiben lokal in deinem Browser (localStorage). Es gibt kein Backend und keine Datenübertragung — ausser du richtest unter „Service“ ausdrücklich den optionalen Sync mit deinem eigenen Server ein.</p>
     <div class="version-tag" id="version-tag"></div>
   </footer>
 </div>

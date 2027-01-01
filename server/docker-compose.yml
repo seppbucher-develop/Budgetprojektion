@@ -1,0 +1,14 @@
+# Synology: Container Manager -> Projekt -> Erstellen -> diesen Ordner wählen.
+# TOKEN unten ersetzen (mind. 16 Zeichen, z. B. mit `openssl rand -hex 24`).
+services:
+  budget-sync:
+    build: .
+    container_name: budget-sync
+    restart: unless-stopped
+    ports:
+      - "8787:8787"
+    environment:
+      TOKEN: "HIER-LANGES-ZUFAELLIGES-TOKEN-EINSETZEN"
+      ALLOWED_ORIGIN: "https://seppbucher-develop.github.io"
+    volumes:
+      - ./data:/data

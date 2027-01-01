@@ -14,6 +14,8 @@ import { renderCompareTab } from "./compareTab.js?v=54";
 import { renderIstkostenTab } from "./istkostenTab.js?v=54";
 import { renderRenditeTab } from "./renditeTab.js?v=54";
 import { renderBackupTab } from "./backupTab.js?v=54";
+import { starteSync } from "./sync.js?v=54";
+import "./syncTab.js?v=54";
 import { ladeAppVersion } from "./version.js?v=54";
 import { ermittleFaelligeBuchungen, wendeFaelligeBuchungenAn } from "./wiederkehrendeBuchungen.js?v=54";
 
@@ -60,7 +62,9 @@ if (hatLadeFehler()) {
 onStateChanged(renderAll);
 renderAll();
 ladeAppVersion();
-pruefeWiederkehrendeBuchungenBeimStart();
+// Erst abgleichen (falls verbunden), dann fällige Buchungen prüfen -- sonst
+// erzeugen zwei Geräte dieselbe Miete doppelt.
+starteSync().then(pruefeWiederkehrendeBuchungenBeimStart);
 verarbeiteVorschlagAusUrl();
 
 // Beim App-Start prüfen, ob wiederkehrende Buchungen (Miete, Abos, ...)
