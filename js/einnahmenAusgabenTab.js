@@ -325,10 +325,10 @@ function openDialog(row, vorschlag) {
   form.valutadatum.value = row ? row.valutadatum : (vorschlag ? vorschlag.datum : todayIso());
   waehrungSelect.value = row ? row.waehrung : (vorschlag ? vorschlag.waehrung : "CHF");
   kursInput.value = row ? row.kurs : 1;
-  fremdwaehrungBetragInput.value = row ? row.betrag : (vorschlag && vorschlag.waehrung !== "CHF" ? vorschlag.betrag : "");
+  fremdwaehrungBetragInput.value = row ? row.betrag : (vorschlag && vorschlag.waehrung !== "CHF" ? vorschlag.betrag.toFixed(2) : "");
   betragInput.value = row
     ? (row.waehrung === "CHF" ? row.betrag : Math.abs(row.betragChf).toFixed(2))
-    : (vorschlag && vorschlag.waehrung === "CHF" ? vorschlag.betrag : "");
+    : (vorschlag && vorschlag.waehrung === "CHF" ? vorschlag.betrag.toFixed(2) : "");
   kursStatus.textContent = "";
   aktualisiereWaehrungsFelder();
   // Fremdwährung aus einem Vorschlag: Kurs wie bei einer gewählten Vorlage
