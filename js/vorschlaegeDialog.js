@@ -2,14 +2,14 @@
 // offenen Vorschläge (Einnahmen/Ausgaben-Tab, Symbol 📥) und der Start-
 // Handler, der beim Aufruf mit ?vorschlag=… einen neuen Vorschlag anlegt und
 // direkt vorausgefüllt zur Buchung anbietet. Logik: vorschlaege.js.
-import { getState, updateState, onStateChanged, uid } from "./store.js?v=54";
-import { formatIsoDate } from "./dateUtils.js?v=54";
-import { betragFormatter } from "./charts.js?v=54";
-import { unterkategorieName } from "./kategorien.js?v=54";
-import { openBuchungVorschlag } from "./einnahmenAusgabenTab.js?v=54";
+import { getState, updateState, onStateChanged, uid } from "./store.js?v=55";
+import { formatIsoDate } from "./dateUtils.js?v=55";
+import { betragFormatter } from "./charts.js?v=55";
+import { unterkategorieName } from "./kategorien.js?v=55";
+import { openBuchungVorschlag } from "./einnahmenAusgabenTab.js?v=55";
 import {
   parseBenachrichtigung, erstelleVorschlag, fuegeVorschlagHinzu, entferneVorschlag, leseUrlParameter
-} from "./vorschlaege.js?v=54";
+} from "./vorschlaege.js?v=55";
 
 const dialog = document.getElementById("dialog-vorschlaege");
 const liste = document.getElementById("vorschlaege-liste");

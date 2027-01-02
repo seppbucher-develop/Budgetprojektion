@@ -2,11 +2,11 @@
 // CRUD für Regeln, aus denen beim App-Start automatisch echte Buchungen
 // erzeugt werden (siehe wiederkehrendeBuchungen.js für die Erzeugungslogik,
 // app.js für den Aufruf beim Start).
-import { getState, updateState, uid } from "./store.js?v=54";
-import { formatIsoDate, todayIso } from "./dateUtils.js?v=54";
-import { betragFormatter } from "./charts.js?v=54";
-import { holeWechselkurs } from "./fx.js?v=54";
-import { STANDARD_WERKTAG_MODUS } from "./wiederkehrendeBuchungen.js?v=54";
+import { getState, updateState, uid } from "./store.js?v=55";
+import { formatIsoDate, todayIso } from "./dateUtils.js?v=55";
+import { betragFormatter } from "./charts.js?v=55";
+import { holeWechselkurs } from "./fx.js?v=55";
+import { STANDARD_WERKTAG_MODUS } from "./wiederkehrendeBuchungen.js?v=55";
 
 const dialog = document.getElementById("dialog-wiederkehrend");
 const liste = document.getElementById("wiederkehrend-liste");
